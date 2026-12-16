@@ -92,15 +92,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Supply a local Linux installer
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/nix-installer-x86_64-linux" \
+            https://github.com/NixOS/nix-installer/releases/download/2.35.4/nix-installer-x86_64-linux
       - id: setup
         uses: ./
         with:
           cache: none
+          installer-directory: ${{ runner.temp }}
       - name: Verify a no-init runner
         env:
           BACKEND: ${{ steps.setup.outputs.backend }}
+          USED_LOCAL_INSTALLER: ${{ steps.setup.outputs.used-local-installer }}
         run: |
           test "$BACKEND" = none
+          test "$USED_LOCAL_INSTALLER" = true
           nix run .#smoke
 
   # The binary cache hides setup-nix's download path once an entry exists, so

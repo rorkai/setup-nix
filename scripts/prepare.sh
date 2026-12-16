@@ -63,3 +63,31 @@ fi
   printf 'writable=%s\n' "$writable"
   printf 'sticky-key=%s\n' "$key"
 } >> "$GITHUB_OUTPUT"
+
+if [[ "$RUNNER_OS" != Linux || -z "${INSTALLER_DIRECTORY:-}" ]]; then exit 0; fi
+case "$INSTALLER_VERSION-$RUNNER_ARCH" in
+  2.35.4-X64)
+    name=nix-installer-x86_64-linux
+    sha256=60f39200fc2690bcf4da7ba3f8b2e4dee0118f487bc9f41cd4e153d1a02dce77
+    ;;
+  2.35.4-ARM64)
+    name=nix-installer-aarch64-linux
+    sha256=4f02039533e0912cb5e6f819a2abcac87d78e19b76e377c2ee98e5ec10402341
+    ;;
+  *) exit 0 ;;
+esac
+if [[ ! -f "$INSTALLER_DIRECTORY/$name" ]]; then exit 0; fi
+
+if [[ ! "${RUNNER_TEMP:-}" =~ ^/[a-zA-Z0-9_./\ -]+$ ]] ||
+  ! directory=$(mktemp -d "$RUNNER_TEMP/setup-nix.XXXXXXXX"); then
+  echo '::warning::Could not stage a private Nix installer. Downloading it instead.'
+  exit 0
+fi
+if cp -- "$INSTALLER_DIRECTORY/$name" "$directory/$name" &&
+  printf '%s  %s\n' "$sha256" "$directory/$name" | sha256sum --check --status; then
+  printf 'installer-path=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+else
+  echo '::warning::Could not verify the local Nix installer. Downloading it instead.'
+  rm -f "$directory/$name"
+  rmdir "$directory"
+fi
