@@ -78,7 +78,11 @@ case "$INSTALLER_VERSION-$RUNNER_ARCH" in
 esac
 if [[ ! -f "$INSTALLER_DIRECTORY/$name" ]]; then exit 0; fi
 
-directory=$(mktemp -d /tmp/setup-nix.XXXXXXXX)
+if [[ ! "${RUNNER_TEMP:-}" =~ ^/[a-zA-Z0-9_./\ -]+$ ]] ||
+  ! directory=$(mktemp -d "$RUNNER_TEMP/setup-nix.XXXXXXXX"); then
+  echo '::warning::Could not stage a private Nix installer. Downloading it instead.'
+  exit 0
+fi
 if cp -- "$INSTALLER_DIRECTORY/$name" "$directory/$name" &&
   printf '%s  %s\n' "$sha256" "$directory/$name" | sha256sum --check --status; then
   printf 'installer-path=%s\n' "$directory" >> "$GITHUB_OUTPUT"
