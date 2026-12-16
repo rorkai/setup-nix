@@ -36,8 +36,11 @@ Automatic detection uses Linux plus `BLACKSMITH_STICKY_DISK_GRPC_PORT`, not runn
 | `extra-conf` | empty | Additional public Nix settings. |
 | `github-token` | `github.token` | Configure authenticated Nix GitHub fetches. Empty disables this configuration. |
 | `installer-version` | `2.35.4` | Pin the NixOS installer release on Linux. macOS ignores it and installs the Nix version pinned in `action.yaml`. |
+| `installer-directory` | empty | Look for a local copy of the Linux installer in this directory before downloading it. |
 
-Outputs are `backend`, `cache-writable` and `sticky-key` (the fully qualified disk key).
+Outputs are `backend`, `cache-writable`, `sticky-key` (the fully qualified disk key) and `used-local-installer` (`true` when setup used a verified local copy).
+
+To skip the installer download on a prebuilt runner, put `nix-installer-x86_64-linux` or `nix-installer-aarch64-linux` from the [2.35.4 release](https://github.com/NixOS/nix-installer/releases/tag/2.35.4) outside `/nix` and pass its directory as `installer-directory`. Setup checks a private copy against the pinned SHA-256 for the requested version and runner architecture. A missing file, a checksum mismatch or another version uses the regular download. Setup still provisions the host after mounting its store.
 
 Both platforms set `max-jobs = auto`. No extra build or transfer concurrency settings are needed by default.
 

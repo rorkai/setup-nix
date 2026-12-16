@@ -29,7 +29,13 @@ inputs:
   installer-version:
     description: Pinned NixOS installer release
     default: 2.35.4
+  installer-directory:
+    description: Optional directory containing a Linux installer from the pinned release
+    default: ''
 outputs:
+  used-local-installer:
+    description: Whether setup used a verified local installer
+    value: ${{ steps.prepare.outputs.installer-path != '' }}
   backend:
     description: Selected cache backend
     value: ${{ steps.prepare.outputs.backend }}
@@ -54,6 +60,7 @@ runs:
         GC_THRESHOLD: ${{ inputs.sticky-gc-threshold }}
         EXTRA_CONF: ${{ inputs.extra-conf }}
         INSTALLER_VERSION: ${{ inputs.installer-version }}
+        INSTALLER_DIRECTORY: ${{ inputs.installer-directory }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         CURRENT_REF: ${{ github.ref }}
         EVENT_NAME: ${{ github.event_name }}
@@ -87,6 +94,8 @@ runs:
       uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
       with:
         github-token: ''
+        dogfood: ${{ steps.prepare.outputs.installer-path != '' }}
+        dogfood-path: ${{ steps.prepare.outputs.installer-path }}
         installer-version: ${{ inputs.installer-version }}
         extra-conf: ${{ inputs.extra-conf }}
 
