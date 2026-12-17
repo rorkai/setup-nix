@@ -1,5 +1,7 @@
 # Changelog
 
+## [v0.0.2](https://github.com/rorkai/setup-nix/compare/v0.0.1...v0.0.2) - 2026-12-06
+
 ## [v0.0.11](https://github.com/x-ryoppippi/setup-nix/compare/v0.0.10...v0.0.11) - 2026-12-02
 
 ### Changes
